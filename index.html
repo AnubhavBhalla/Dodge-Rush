@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dodge Rush - a fast browser arcade survival game." />
+  <title>Dodge Rush</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <section id="menu-screen" class="screen active">
+      <div class="menu-layout">
+        <div class="hero-panel panel">
+          <div class="eyebrow">ARCADE SURVIVAL</div>
+          <h1>DODGE<br><span>RUSH</span></h1>
+          <p class="hero-copy">One life. No excuses. Dodge the rush, collect energy, and fight for a place in the all-time Top 5.</p>
+
+          <div class="menu-actions">
+            <button id="play-btn" class="btn btn-primary btn-large">PLAY</button>
+            <div class="split-actions">
+              <button id="modes-btn" class="btn">MODES</button>
+              <button id="character-btn" class="btn">CHARACTER</button>
+            </div>
+          </div>
+
+          <div class="selection-strip">
+            <span id="mode-badge" class="chip">Hardcore · Classic</span>
+            <span id="character-badge" class="chip">🚀 Rocket</span>
+          </div>
+        </div>
+
+        <aside class="leaderboard-panel panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">LEADERBOARD</span>
+              <h2>All Time</h2>
+            </div>
+            <span class="chip">TOP 5</span>
+          </div>
+          <div id="leaderboard" class="leaderboard" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="game-screen" class="screen">
+      <div class="game-topbar">
+        <button id="game-back-btn" class="icon-btn" aria-label="Back to menu">←</button>
+        <div class="game-title-wrap">
+          <span class="eyebrow">DODGE RUSH</span>
+          <span id="game-mode-label" class="chip">Hardcore · Classic</span>
+        </div>
+        <button id="pause-btn" class="btn compact" disabled>PAUSE</button>
+      </div>
+
+      <div class="hud">
+        <div><span>SCORE</span><strong id="score">0</strong></div>
+        <div><span>BEST</span><strong id="best">0</strong></div>
+        <div><span>LEVEL</span><strong id="level">1</strong></div>
+        <div><span>ORB POWER</span><strong id="orb-count">0/10</strong></div>
+      </div>
+
+      <div class="game-wrap panel">
+        <canvas id="game-canvas" width="960" height="540" aria-label="Dodge Rush game area"></canvas>
+
+        <div id="touch-controls" class="touch-controls" aria-label="Mobile game controls">
+          <div id="joystick" class="joystick" aria-label="Movement joystick">
+            <div class="joystick-ring"></div>
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+          <button id="fire-btn" class="fire-btn" type="button" disabled aria-label="Use stored fireball ability">
+            <span class="fire-icon">🔥</span>
+            <span id="fire-status">EMPTY</span>
+          </button>
+        </div>
+        <div id="event-banner" class="event-banner hidden" aria-live="polite"></div>
+
+        <div id="countdown-overlay" class="overlay hidden">
+          <div id="countdown-text" class="countdown">3</div>
+        </div>
+
+        <div id="pause-overlay" class="overlay hidden">
+          <div class="modal-card">
+            <span class="eyebrow">GAME PAUSED</span>
+            <h2>Paused</h2>
+            <button id="resume-btn" class="btn btn-primary">RESUME</button>
+          </div>
+        </div>
+
+        <div id="game-over-overlay" class="overlay hidden">
+          <div class="modal-card">
+            <span class="eyebrow">RUN OVER</span>
+            <div id="final-score" class="final-score">0</div>
+            <p id="game-over-message">Final score</p>
+            <div class="stack-actions">
+              <button id="play-again-btn" class="btn btn-primary">PLAY AGAIN</button>
+              <button id="submit-btn" class="btn">SUBMIT TO LEADERBOARD</button>
+              <button id="back-btn" class="btn btn-ghost">BACK</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="submit-overlay" class="overlay hidden">
+          <div class="modal-card form-card">
+            <span class="eyebrow">TOP 5 CHALLENGE</span>
+            <h2>Submit score</h2>
+            <p>You scored <strong id="submit-score-value">0</strong>.</p>
+            <label for="player-name">Name</label>
+            <input id="player-name" maxlength="15" autocomplete="off" placeholder="Max 15 characters" />
+            <div class="input-meta"><span id="name-message"></span><span><span id="char-count">0</span>/15</span></div>
+            <div class="split-actions">
+              <button id="cancel-submit-btn" class="btn btn-ghost">CANCEL</button>
+              <button id="confirm-submit-btn" class="btn btn-primary">SUBMIT</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="result-overlay" class="overlay hidden">
+          <div class="modal-card">
+            <span id="result-badge" class="eyebrow">SCORE SAVED</span>
+            <h2 id="result-title">Nice run</h2>
+            <p id="result-text"></p>
+            <button id="result-back-btn" class="btn btn-primary">BACK TO MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="controls-note">Desktop: WASD / Arrow Keys · Space to fire · P to pause · Mobile: analog joystick + Fire button</p>
+    </section>
+
+    <section id="mode-screen" class="screen">
+      <button id="mode-back-btn" class="icon-btn">←</button>
+      <div class="section-heading">
+        <span class="eyebrow">MODE</span>
+        <h2>Hardcore · Classic</h2>
+        <p>One life. Fast from the start. More modes will be added later.</p>
+      </div>
+      <div class="option-grid">
+        <button class="option-card mode-option selected" data-mode="classic">
+          <span class="chip">ACTIVE</span>
+          <h3>Hardcore · Classic</h3>
+          <p>One collision ends the run. Survive, collect energy and reach the Top 5.</p>
+        </button>
+      </div>
+    </section>
+
+    <section id="character-screen" class="screen">
+      <button id="character-back-btn" class="icon-btn">←</button>
+      <div class="section-heading">
+        <span class="eyebrow">STYLE ONLY</span>
+        <h2>Choose your character</h2>
+        <p>Characters are cosmetic so every score stays fair.</p>
+      </div>
+      <div class="character-grid">
+        <button class="character-card character-option selected" data-character="rocket"><span class="emoji-preview">🚀</span><strong>Rocket</strong></button>
+        <button class="character-card character-option" data-character="alien"><span class="emoji-preview">👾</span><strong>Alien</strong></button>
+        <button class="character-card character-option" data-character="robot"><span class="emoji-preview">🤖</span><strong>Robot</strong></button>
+        <button class="character-card character-option" data-character="ufo"><span class="emoji-preview">🛸</span><strong>UFO</strong></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="rotate-device" class="rotate-device" aria-live="polite">
+    <div>
+      <div class="rotate-icon">↻</div>
+      <strong>Rotate your phone</strong>
+      <span>Dodge Rush plays best in landscape.</span>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
